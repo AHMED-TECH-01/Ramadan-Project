@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iftari Dawat? 🌙</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #0d0221;
+      --bg-2: #1a0533;
+      --bg-3: #0f1f4d;
+      --blob-1: rgba(172, 77, 51, 0.5);
+      --blob-2: rgba(255, 80, 160, 0.4);
+      --blob-3: rgba(40, 120, 255, 0.4);
+      --glass-bg: rgba(255, 255, 255, 0.07);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --glass-reflection: rgba(255, 255, 255, 0.04);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.65);
+      --text-muted: rgba(255, 255, 255, 0.4);
+      --card-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08);
+      --glow-yes: rgba(130, 255, 180, 0.35);
+      --glow-no: rgba(255, 100, 130, 0.35);
+      --btn-yes-1: #22c55e;
+      --btn-yes-2: #16a34a;
+      --btn-no-1: #ef4444;
+      --btn-no-2: #dc2626;
+      --moon-color: #fbbf24;
+      --toggle-bg: rgba(255,255,255,0.1);
+      --toggle-circle: #1a1a2e;
+    }
+
+    [data-theme="light"] {
+      --bg-1: #f0e6ff;
+      --bg-2: #fce7f3;
+      --bg-3: #e0f2fe;
+      --blob-1: rgba(139, 40, 255, 0.25);
+      --blob-2: rgba(255, 80, 160, 0.2);
+      --blob-3: rgba(40, 120, 255, 0.2);
+      --glass-bg: rgba(255, 255, 255, 0.45);
+      --glass-border: rgba(255, 255, 255, 0.7);
+      --glass-reflection: rgba(255, 255, 255, 0.3);
+      --text-primary: #1a0533;
+      --text-secondary: rgba(26, 5, 51, 0.7);
+      --text-muted: rgba(26, 5, 51, 0.45);
+      --card-shadow: 0 25px 60px rgba(100,50,200,0.15), 0 0 0 1px rgba(255,255,255,0.6);
+      --glow-yes: rgba(34, 197, 94, 0.25);
+      --glow-no: rgba(239, 68, 68, 0.25);
+      --moon-color: #7c3aed;
+      --toggle-bg: rgba(0,0,0,0.1);
+      --toggle-circle: #fff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+      transition: background 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ─── Animated Background Blobs ─── */
+    .blob-container {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.8;
+      animation: blobFloat 12s ease-in-out infinite;
+    }
+    .blob-1 {
+      width: 500px; height: 500px;
+      background: var(--blob-1);
+      top: -150px; left: -100px;
+      animation-duration: 14s;
+    }
+    .blob-2 {
+      width: 400px; height: 400px;
+      background: var(--blob-2);
+      bottom: -100px; right: -80px;
+      animation-duration: 10s;
+      animation-delay: -4s;
+    }
+    .blob-3 {
+      width: 350px; height: 350px;
+      background: var(--blob-3);
+      top: 40%; left: 60%;
+      animation-duration: 16s;
+      animation-delay: -8s;
+    }
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -40px) scale(1.08); }
+      66% { transform: translate(-20px, 30px) scale(0.95); }
+    }
+
+    .stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    }
+    .star {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 50%;
+      animation: twinkle 3s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.5); }
+    }
+
+   
+    .theme-toggle {
+      position: fixed;
+      top: 24px; right: 24px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toggle-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-family: 'DM Sans', sans-serif;
+      transition: color 0.4s;
+    }
+    .toggle-switch {
+      position: relative;
+      width: 52px; height: 28px;
+      cursor: pointer;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute; inset: 0;
+      background: var(--toggle-bg);
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      transition: background 0.4s;
+      display: flex;
+      align-items: center;
+      padding: 0 3px;
+    }
+    .toggle-thumb {
+      width: 22px; height: 22px;
+      background: var(--toggle-circle);
+      border-radius: 50%;
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), background 0.4s;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    input:checked ~ .toggle-track .toggle-thumb {
+      transform: translateX(24px);
+    }
+    .icon-sun, .icon-moon {
+      position: absolute;
+      transition: opacity 0.4s, transform 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+    .icon-moon { opacity: 1; transform: rotate(0deg); }
+    .icon-sun { opacity: 0; transform: rotate(90deg); }
+    [data-theme="light"] .icon-moon { opacity: 0; transform: rotate(-90deg); }
+    [data-theme="light"] .icon-sun { opacity: 1; transform: rotate(0deg); }
+
+    /* ─── Card ─── */
+    .card {
+      position: relative;
+      z-index: 10;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 48px 40px 40px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: var(--card-shadow);
+      animation: cardEntrance 0.9s cubic-bezier(0.34,1.56,0.64,1) forwards;
+      animation-float: cardFloat 6s ease-in-out infinite;
+      overflow: visible;
+      transition: box-shadow 0.5s, background 0.5s, border-color 0.5s;
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50%;
+      background: linear-gradient(180deg, var(--glass-reflection) 0%, transparent 100%);
+      border-radius: 28px 28px 0 0;
+      pointer-events: none;
+    }
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(40px) scale(0.92); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+   
+    .moon-icon {
+      font-size: 52px;
+      display: block;
+      margin-bottom: 12px;
+      animation: moonPulse 3s ease-in-out infinite;
+    }
+    @keyframes moonPulse {
+      0%, 100% { transform: rotate(-10deg) scale(1); filter: drop-shadow(0 0 8px rgba(251,191,36,0.4)); }
+      50% { transform: rotate(10deg) scale(1.1); filter: drop-shadow(0 0 18px rgba(251,191,36,0.7)); }
+    }
+
+    /* ─── Question ─── */
+    #question {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.3rem, 4vw, 1.65rem);
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin-bottom: 10px;
+      transition: opacity 0.4s, transform 0.4s;
+    }
+    #question.fade-out { opacity: 0; transform: translateY(-10px); }
+    #question.fade-in  { animation: fadeIn 0.5s cubic-bezier(0.4,0,0.2,1) forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* ─── Buttons ─── */
+    #buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      min-height: 60px;
+      position: relative;
+    }
+
+    button {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px 26px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow 0.25s, opacity 0.3s, filter 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    button::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,0.12);
+      opacity: 0;
+      transition: opacity 0.2s;
+      border-radius: 14px;
+    }
+    button:hover::after { opacity: 1; }
+    button:active { transform: scale(0.95) !important; }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 4px 20px var(--glow-yes);
+    }
+    .btn-yes:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 8px 30px var(--glow-yes);
+      filter: brightness(1.1);
+    }
+
+    .btn-no {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 4px 20px var(--glow-no);
+      position: absolute !important;
+      transition: left 0.35s cubic-bezier(0.34,1.56,0.64,1),
+                  top 0.35s cubic-bezier(0.34,1.56,0.64,1),
+                  transform 0.2s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow 0.25s, filter 0.25s;
+    }
+    .btn-no.static {
+      position: relative !important;
+      left: auto !important; top: auto !important;
+    }
+    .btn-no:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 8px 30px var(--glow-no);
+      filter: brightness(1.1);
+    }
+    .btn-no.bounce {
+      animation: btnBounce 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes btnBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.88); }
+      100% { transform: scale(1); }
+    }
+
+    
+    #message {
+      margin-top: 24px;
+      min-height: 28px;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      font-style: italic;
+      transition: opacity 0.35s, transform 0.35s;
+      line-height: 1.5;
+    }
+    #message.pop {
+      animation: msgPop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes msgPop {
+      from { opacity: 0; transform: scale(0.8) translateY(6px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+   
+    .confetti-star {
+      position: absolute;
+      font-size: 18px;
+      pointer-events: none;
+      animation: confettiFly 1.2s ease-out forwards;
+    }
+    @keyframes confettiFly {
+      from { opacity: 1; transform: translate(0,0) scale(1) rotate(0deg); }
+      to   { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.4) rotate(360deg); }
+    }
+
+    
+    .dm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(139,40,255,0.3), rgba(255,80,160,0.3));
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 8px;
+      display: inline-block;
+      animation: badgePulse 2s ease-in-out infinite;
+    }
+    @keyframes badgePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(139,40,255,0.4); }
+      50%       { box-shadow: 0 0 0 10px rgba(139,40,255,0); }
+    }
+
+   
+    .divider {
+      width: 50px; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+      margin: 18px auto 24px;
+      border-radius: 2px;
+    }
+
+  
+    @media (max-width: 480px) {
+      .card { padding: 36px 24px 32px; }
+    }
+  </style>
+</head>
+<body>
+
+
+<div class="blob-container">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+<div class="stars" id="stars"></div>
+
+
+<label class="theme-toggle" title="Toggle theme">
+  <span class="toggle-label" id="themeLabel">Dark</span>
+  <div class="toggle-switch">
+    <input type="checkbox" id="themeToggle" onchange="toggleTheme()">
+    <div class="toggle-track">
+      <div class="toggle-thumb">
+        <span class="icon-moon">🌙</span>
+        <span class="icon-sun">☀️</span>
+      </div>
+    </div>
+  </div>
+</label>
+
+
+<div class="card" id="card">
+  <span class="moon-icon">🌙</span>
+  <h1 id="question">Will you give me Iftari Dawat?</h1>
+  <p class="subtitle">Ramadan Mubarak ✨</p>
+  <div class="divider"></div>
+
+  <div id="buttons">
+    <button class="btn-yes" onclick="yesClicked()">Yes, of course! 🍽️</button>
+    <button class="btn-no static" id="noBtn" onclick="noClicked()">No 😶</button>
+  </div>
+
+  <div id="message"></div>
+</div>
+
+<script>
+  
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `
+      left: ${Math.random()*100}%;
+      top: ${Math.random()*100}%;
+      animation-delay: ${Math.random()*4}s;
+      animation-duration: ${2 + Math.random()*3}s;
+      opacity: ${Math.random()*0.6+0.1};
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // ─── Click Sound
+  function playClick() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.setValueAtTime(600, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+      osc.start(); osc.stop(ctx.currentTime + 0.12);
+    } catch(e) {}
+  }
+
+  
+  function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
+  }
+
+  
+  let noCount = 0;
+  const noBtn = document.getElementById('noBtn');
+  const card  = document.getElementById('card');
+
+  function noClicked() {
+    playClick();
+    noCount++;
+    noBtn.classList.remove('bounce');
+    void noBtn.offsetWidth;
+    noBtn.classList.add('bounce');
+
+    if (noCount === 1) {
+      setMessage("I know you're just checking what happens 😏");
+    } else if (noCount === 2) {
+      setMessage("Already checked once. Why again? 🤨");
+    } else if (noCount === 3) {
+      setMessage("NO again? 😑 Okay I see how it is.");
+    } else {
+      noBtn.classList.remove('static');
+      moveNoButton();
+      setMessage("Nice try 😈 You can't catch me.");
+    }
+  }
+
+  function moveNoButton() {
+    const cardRect = card.getBoundingClientRect();
+    const btnW = noBtn.offsetWidth || 100;
+    const btnH = noBtn.offsetHeight || 48;
+    const pad = 20;
+
+    const maxX = cardRect.width - btnW - pad;
+    const maxY = cardRect.height - btnH - pad;
+
+    noBtn.style.left = (pad + Math.random() * maxX) + 'px';
+    noBtn.style.top  = (pad + Math.random() * maxY) + 'px';
+  }
+
+  function yesClicked() {
+    playClick();
+    spawnConfetti();
+    transitionQuestion("Where shall we have Iftar? 🍽️");
+
+    document.getElementById('buttons').innerHTML = `
+      <button class="btn-yes" onclick="finalChoice('Home')">At home 🏠</button>
+      <button class="btn-yes" onclick="finalChoice('Restaurant')">Restaurant 🍜</button>
+    `;
+    setMessage("Yay! 🎉 Pick a spot!");
+  }
+
+  function finalChoice(place) {
+    playClick();
+    spawnConfetti();
+    transitionQuestion("It's a date! 🌙✨");
+
+    document.getElementById('buttons').innerHTML = '';
+    document.getElementById('message').innerHTML = '';
+
+    setTimeout(() => {
+      document.getElementById('message').innerHTML =
+        `<span class="dm-badge">📩 DM me the date — ${place === 'Home' ? 'home food hits different 🏠' : 'restaurant it is 🍜'}</span>`;
+    }, 400);
+  }
+
+  function transitionQuestion(text) {
+    const q = document.getElementById('question');
+    q.classList.add('fade-out');
+    setTimeout(() => {
+      q.textContent = text;
+      q.classList.remove('fade-out');
+      q.classList.add('fade-in');
+    }, 350);
+  }
+
+  function setMessage(text) {
+    const msg = document.getElementById('message');
+    msg.textContent = text;
+    msg.classList.remove('pop');
+    void msg.offsetWidth;
+    msg.classList.add('pop');
+  }
+
+  function spawnConfetti() {
+    const emojis = ['✨','⭐','🌙','💫','🌟','🎉'];
+    for (let i = 0; i < 10; i++) {
+      const el = document.createElement('span');
+      el.className = 'confetti-star';
+      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      el.style.cssText = `
+        left: ${20 + Math.random()*60}%;
+        top: ${20 + Math.random()*40}%;
+        --tx: ${(Math.random()-0.5)*160}px;
+        --ty: ${-(40 + Math.random()*100)}px;
+        animation-delay: ${Math.random()*0.3}s;
+      `;
+      card.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+  }
+</script>
+</body>
+</html>
